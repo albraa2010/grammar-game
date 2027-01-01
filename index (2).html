@@ -1,0 +1,940 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-theme="auto">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<title>لعبة القواعد — إنجليزي الترم الأول</title>
+<meta name="description" content="لعبة قواعد إنجليزي: خمسة مستويات، وحدة لكل مستوى، أسئلة اختيار من متعدد بمؤقت ونقاط ونجوم.">
+<style>
+:root{
+  --bg:#F3EDE1; --bg-2:#EAE2D2; --surface:#FBF7EE; --surface-2:#F1E9DA;
+  --ink:#241F18; --ink-soft:#4A4234; --muted:#7A7160; --line:#DDD2BC; --line-2:#C9BCA2;
+  --accent:#B4552D; --accent-ink:#8E3F1F; --accent-soft:#F0D9C9;
+  --ok:#3C7A57; --ok-soft:#DCEBE0; --bad:#A6392F; --bad-soft:#F3DAD5;
+  --gold:#B58A24; --gold-soft:#F4E6C2;
+  --shadow:0 1px 2px rgba(36,31,24,.06), 0 12px 28px -18px rgba(36,31,24,.45);
+  --shadow-lift:0 2px 4px rgba(36,31,24,.08), 0 22px 44px -24px rgba(36,31,24,.5);
+  --r-s:10px; --r-m:16px; --r-l:22px;
+  --font-ar:"Segoe UI","Noto Sans Arabic",Tahoma,system-ui,-apple-system,sans-serif;
+  --font-en:Georgia,"Iowan Old Style","Palatino Linotype","Times New Roman",serif;
+  --t-fast:180ms; --t-mid:280ms; --t-slow:400ms;
+  --ease:cubic-bezier(.22,.68,.28,1);
+}
+html[data-theme="dark"]{
+  --bg:#16150F; --bg-2:#1B1A13; --surface:#201E16; --surface-2:#282619;
+  --ink:#F1EAD9; --ink-soft:#D8CFBB; --muted:#A2977F; --line:#37331F; --line-2:#4A4429;
+  --accent:#E08A5F; --accent-ink:#F0A882; --accent-soft:#33251B;
+  --ok:#7DC49B; --ok-soft:#1E2B22; --bad:#E58A7E; --bad-soft:#2E1D19;
+  --gold:#E0B44F; --gold-soft:#2C2416;
+  --shadow:0 1px 2px rgba(0,0,0,.35), 0 14px 30px -20px rgba(0,0,0,.8);
+  --shadow-lift:0 2px 6px rgba(0,0,0,.4), 0 26px 50px -26px rgba(0,0,0,.9);
+}
+@media (prefers-color-scheme:dark){
+  html[data-theme="auto"]{
+    --bg:#16150F; --bg-2:#1B1A13; --surface:#201E16; --surface-2:#282619;
+    --ink:#F1EAD9; --ink-soft:#D8CFBB; --muted:#A2977F; --line:#37331F; --line-2:#4A4429;
+    --accent:#E08A5F; --accent-ink:#F0A882; --accent-soft:#33251B;
+    --ok:#7DC49B; --ok-soft:#1E2B22; --bad:#E58A7E; --bad-soft:#2E1D19;
+    --gold:#E0B44F; --gold-soft:#2C2416;
+    --shadow:0 1px 2px rgba(0,0,0,.35), 0 14px 30px -20px rgba(0,0,0,.8);
+    --shadow-lift:0 2px 6px rgba(0,0,0,.4), 0 26px 50px -26px rgba(0,0,0,.9);
+  }
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  font-family:var(--font-ar); color:var(--ink);
+  background:
+    radial-gradient(120% 70% at 100% 0%, var(--bg-2) 0%, transparent 55%),
+    radial-gradient(90% 60% at 0% 100%, var(--bg-2) 0%, transparent 50%),
+    var(--bg);
+  background-attachment:fixed;
+  line-height:1.75; -webkit-font-smoothing:antialiased; text-rendering:optimizeLegibility;
+  min-height:100dvh; overflow-x:hidden;
+}
+.wrap{max-width:600px; margin:0 auto; padding:0 clamp(14px,4vw,24px) 40px}
+button{font:inherit; color:inherit; cursor:pointer}
+:focus-visible{outline:3px solid var(--accent); outline-offset:3px; border-radius:6px}
+[hidden]{display:none !important}
+.num{unicode-bidi:isolate; font-variant-numeric:tabular-nums; display:inline-block}
+.en{direction:ltr; unicode-bidi:isolate; font-family:var(--font-en); font-size:1.02em; letter-spacing:.1px}
+
+/* ---------- header ---------- */
+.top{display:flex; align-items:center; gap:10px; padding:18px 0 6px}
+.brand{display:flex; align-items:center; gap:10px; min-width:0}
+.mark{
+  width:38px; height:38px; border-radius:12px; flex:0 0 auto;
+  background:var(--surface); border:1px solid var(--line-2); box-shadow:var(--shadow);
+  display:grid; place-items:center; color:var(--accent);
+}
+.brand-txt{min-width:0}
+.brand-txt b{display:block; font-size:1rem; letter-spacing:.2px; line-height:1.3}
+.brand-txt span{display:block; font-size:.72rem; color:var(--muted); line-height:1.4}
+.spacer{flex:1}
+.icon-btn{
+  width:44px; height:44px; border-radius:14px; background:var(--surface);
+  border:1px solid var(--line); box-shadow:var(--shadow); display:grid; place-items:center;
+  transition:transform var(--t-fast) var(--ease), background var(--t-fast), border-color var(--t-fast);
+}
+.icon-btn:hover{transform:translateY(-1px); border-color:var(--line-2)}
+.icon-btn:active{transform:scale(.96)}
+.icon-btn svg{width:20px; height:20px; stroke:var(--ink-soft); fill:none; stroke-width:1.7; stroke-linecap:round; stroke-linejoin:round}
+.icon-btn.off svg{stroke:var(--muted); opacity:.6}
+
+/* ---------- screens ---------- */
+.screen{display:none}
+.screen.on{display:block; animation:screenIn var(--t-slow) var(--ease)}
+@keyframes screenIn{from{transform:translateY(10px)} to{transform:none}}
+
+/* ---------- home ---------- */
+.hero{padding:22px 0 8px}
+.kicker{
+  display:inline-flex; align-items:center; gap:8px; font-size:.74rem; color:var(--accent-ink);
+  background:var(--accent-soft); border:1px solid color-mix(in oklab, var(--accent) 30%, transparent);
+  padding:5px 12px; border-radius:999px; letter-spacing:.2px;
+}
+h1{font-size:clamp(1.75rem,7.6vw,2.35rem); line-height:1.25; margin:14px 0 8px; letter-spacing:-.4px; font-weight:800}
+h1 em{font-style:normal; color:var(--accent-ink)}
+.lede{margin:0; color:var(--muted); font-size:.95rem; max-width:44ch}
+.stats{display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin:20px 0 6px}
+.stat{background:var(--surface); border:1px solid var(--line); border-radius:var(--r-m); padding:11px 12px; box-shadow:var(--shadow)}
+.stat b{display:block; font-size:1.22rem; line-height:1.3; letter-spacing:.3px}
+.stat span{font-size:.7rem; color:var(--muted)}
+.sec-title{display:flex; align-items:baseline; gap:10px; margin:26px 0 12px}
+.sec-title h2{font-size:.92rem; margin:0; font-weight:700; letter-spacing:.2px}
+.sec-title i{flex:1; height:1px; background:var(--line); display:block}
+.sec-title small{color:var(--muted); font-size:.72rem}
+
+.levels{display:grid; gap:12px}
+.level{
+  position:relative; text-align:right; width:100%; display:grid; grid-template-columns:auto minmax(0,1fr);
+  align-items:start; gap:12px; padding:15px 15px 14px; background:var(--surface);
+  border:1px solid var(--line); border-radius:var(--r-l); box-shadow:var(--shadow);
+  transition:transform var(--t-mid) var(--ease), box-shadow var(--t-mid) var(--ease), border-color var(--t-mid);
+  animation:cardIn var(--t-slow) var(--ease);
+}
+@keyframes cardIn{from{transform:translateY(14px)} to{transform:none}}
+.level:not(.locked):hover{transform:translateY(-3px); box-shadow:var(--shadow-lift); border-color:var(--line-2)}
+.level:not(.locked):active{transform:translateY(-1px) scale(.995)}
+.level.locked{cursor:not-allowed; opacity:.72; background:var(--surface-2); box-shadow:none}
+.lv-badge{
+  width:48px; height:48px; border-radius:15px; display:grid; place-items:center; font-weight:800;
+  background:var(--accent-soft); color:var(--accent-ink); border:1px solid color-mix(in oklab, var(--accent) 26%, transparent);
+  font-size:1.15rem;
+}
+.level.locked .lv-badge{background:var(--surface); color:var(--muted); border-color:var(--line)}
+.lv-main{min-width:0; display:grid; gap:1px}
+.lv-head{display:flex; align-items:center; gap:8px; justify-content:space-between}
+.lv-head b{font-size:.97rem; line-height:1.4}
+.lv-main .unit{display:block; font-size:.71rem; color:var(--muted)}
+.lv-foot{display:flex; align-items:center; gap:10px; margin-top:9px}
+.lv-foot .best{font-size:.67rem; color:var(--muted)}
+.lv-foot .lock-note{font-size:.68rem; color:var(--muted); line-height:1.5}
+.chips{display:flex; flex-wrap:wrap; gap:4px; margin-top:6px}
+.chip{font-size:.63rem; color:var(--ink-soft); background:var(--surface-2); border:1px solid var(--line); padding:1px 7px; border-radius:999px; white-space:nowrap}
+.level.locked .chip{opacity:.8}
+.stars{display:flex; gap:3px; direction:ltr}
+.stars svg{width:15px; height:15px}
+.stars .on{fill:var(--gold); stroke:var(--gold)}
+.stars .off{fill:none; stroke:var(--line-2)}
+.go{font-size:.74rem; color:var(--accent-ink); display:inline-flex; align-items:center; gap:5px; font-weight:700}
+.go svg{width:14px; height:14px; stroke:currentColor; fill:none; stroke-width:2}
+.foot{margin-top:26px; display:flex; align-items:center; justify-content:space-between; gap:10px; color:var(--muted); font-size:.7rem}
+.link-btn{background:none; border:0; padding:8px 0; color:var(--muted); text-decoration:underline; text-underline-offset:3px; font-size:.72rem}
+.link-btn:hover{color:var(--accent-ink)}
+
+/* ---------- play ---------- */
+.hud{display:flex; align-items:center; gap:10px; padding:14px 0 10px}
+.hearts{display:flex; gap:4px; direction:ltr}
+.hearts svg{width:19px; height:19px; fill:var(--bad); stroke:var(--bad); stroke-width:1.5; transition:transform var(--t-mid) var(--ease), opacity var(--t-mid)}
+.hearts svg.lost{fill:none; stroke:var(--line-2); opacity:.85; transform:scale(.86)}
+.hud-score{
+  margin-inline-start:auto; display:flex; align-items:baseline; gap:6px; background:var(--surface);
+  border:1px solid var(--line); border-radius:999px; padding:5px 13px; box-shadow:var(--shadow);
+}
+.hud-score b{font-size:1rem; letter-spacing:.4px}
+.hud-score span{font-size:.64rem; color:var(--muted)}
+.timer{height:6px; border-radius:99px; background:var(--surface-2); overflow:hidden; border:1px solid var(--line)}
+.timer i{display:block; height:100%; width:100%; background:var(--ok); border-radius:99px; transform-origin:right center; transition:transform 120ms linear, background var(--t-mid)}
+.timer.warn i{background:var(--gold)}
+.timer.danger i{background:var(--bad)}
+.qmeta{display:flex; align-items:center; justify-content:space-between; gap:10px; margin:10px 0 6px; font-size:.72rem; color:var(--muted)}
+.qbar{height:5px; border-radius:99px; background:var(--surface-2); overflow:hidden}
+.qbar i{display:block; height:100%; background:var(--accent); border-radius:99px; width:0; transition:width var(--t-mid) var(--ease)}
+.qcard{
+  position:relative; margin-top:16px; padding:clamp(18px,5vw,26px); background:var(--surface);
+  border:1px solid var(--line); border-radius:var(--r-l); box-shadow:var(--shadow-lift);
+  animation:cardIn var(--t-slow) var(--ease);
+}
+.qcard.pop{animation:pop var(--t-slow) var(--ease)}
+@keyframes pop{0%{transform:scale(.97); opacity:.4} 100%{transform:none; opacity:1}}
+.qtag{display:inline-flex; align-items:center; gap:6px; font-size:.66rem; color:var(--muted); border:1px dashed var(--line-2); border-radius:999px; padding:3px 10px; margin-bottom:12px}
+.qtext{font-size:clamp(1.02rem,4.2vw,1.18rem); line-height:1.85; margin:0; color:var(--ink); text-align:start}
+.qtext .gap{
+  display:inline-block; min-width:4.2ch; border-bottom:2px solid var(--accent); margin:0 2px;
+  color:var(--accent-ink); font-weight:700; text-align:center;
+}
+.options{display:grid; gap:9px; margin-top:16px}
+.opt{
+  display:grid; grid-template-columns:auto 1fr; align-items:center; gap:12px; text-align:right;
+  padding:12px 14px; min-height:52px; background:var(--surface); border:1px solid var(--line);
+  border-radius:var(--r-m); box-shadow:var(--shadow); transition:transform var(--t-fast) var(--ease), border-color var(--t-fast), background var(--t-fast), color var(--t-fast);
+}
+.opt .k{
+  width:28px; height:28px; border-radius:9px; display:grid; place-items:center; font-size:.78rem; font-weight:700;
+  background:var(--surface-2); color:var(--muted); border:1px solid var(--line); flex:0 0 auto;
+}
+.opt .v{direction:ltr; text-align:left; font-family:var(--font-en); font-size:1rem; line-height:1.5}
+.opt:hover:not(:disabled){transform:translateY(-2px); border-color:var(--line-2); box-shadow:var(--shadow-lift)}
+.opt:active:not(:disabled){transform:scale(.99)}
+.opt:disabled{cursor:default}
+.opt.correct{background:var(--ok-soft); border-color:var(--ok); color:var(--ok)}
+.opt.correct .k{background:var(--ok); color:var(--surface); border-color:var(--ok)}
+.opt.wrong{background:var(--bad-soft); border-color:var(--bad); color:var(--bad); animation:shake 420ms var(--ease)}
+.opt.wrong .k{background:var(--bad); color:var(--surface); border-color:var(--bad)}
+@keyframes shake{10%,90%{transform:translateX(-2px)} 25%,75%{transform:translateX(4px)} 45%,55%{transform:translateX(-6px)} 70%{transform:translateX(3px)}}
+.opt.dim{opacity:.5}
+.fb{margin-top:14px; border-radius:var(--r-m); border:1px solid var(--line); background:var(--surface-2); padding:12px 14px; animation:fbIn var(--t-mid) var(--ease) both}
+@keyframes fbIn{from{transform:translateY(8px)} to{transform:none}}
+.fb.ok{border-color:color-mix(in oklab, var(--ok) 45%, var(--line)); background:var(--ok-soft)}
+.fb.no{border-color:color-mix(in oklab, var(--bad) 45%, var(--line)); background:var(--bad-soft)}
+.fb-head{display:flex; align-items:center; gap:8px; font-weight:800; font-size:.9rem}
+.fb.ok .fb-head{color:var(--ok)} .fb.no .fb-head{color:var(--bad)}
+.fb-head .pts{margin-inline-start:auto; font-size:.78rem; font-weight:700; opacity:.9}
+.fb-body{margin:6px 0 0; font-size:.8rem; color:var(--ink-soft); line-height:1.8}
+.fb-body .en{color:var(--ink)}
+.next-row{display:flex; gap:10px; margin-top:14px}
+.btn{
+  flex:1; min-height:50px; border-radius:14px; border:1px solid var(--line-2); background:var(--surface);
+  font-weight:700; font-size:.92rem; display:inline-flex; align-items:center; justify-content:center; gap:8px;
+  transition:transform var(--t-fast) var(--ease), background var(--t-fast), box-shadow var(--t-fast);
+}
+.btn:hover{transform:translateY(-1px); box-shadow:var(--shadow)}
+.btn:active{transform:scale(.985)}
+.btn.primary{background:var(--accent); border-color:var(--accent); color:#FCF7EF; box-shadow:0 10px 24px -14px color-mix(in oklab, var(--accent) 80%, transparent)}
+html[data-theme="dark"] .btn.primary{color:#20180F}
+.btn.ghost{background:transparent}
+.btn svg{width:17px; height:17px; stroke:currentColor; fill:none; stroke-width:2; stroke-linecap:round; stroke-linejoin:round}
+
+/* ---------- result ---------- */
+.result{text-align:center; padding-top:10px}
+.res-card{position:relative; background:var(--surface); border:1px solid var(--line); border-radius:26px; padding:clamp(22px,6vw,32px); box-shadow:var(--shadow-lift); overflow:hidden}
+.res-card::before{content:""; position:absolute; inset:0; background:radial-gradient(70% 50% at 50% 0%, var(--gold-soft) 0%, transparent 70%); opacity:.7; pointer-events:none}
+.res-inner{position:relative}
+.res-stars{display:flex; justify-content:center; gap:10px; direction:ltr; margin:6px 0 14px}
+.res-stars svg{width:44px; height:44px; animation:starPop 520ms var(--ease)}
+.res-stars svg.on{fill:var(--gold); stroke:var(--gold)}
+.res-stars svg.off{fill:none; stroke:var(--line-2)}
+@keyframes starPop{60%{opacity:1; transform:scale(1.16) rotate(4deg)} 100%{opacity:1; transform:none}}
+.res-title{margin:0; font-size:1.4rem; letter-spacing:-.3px}
+.res-sub{margin:6px 0 0; color:var(--muted); font-size:.86rem}
+.res-grid{display:grid; grid-template-columns:repeat(3,1fr); gap:9px; margin:20px 0 4px}
+.res-grid div{background:var(--surface-2); border:1px solid var(--line); border-radius:var(--r-m); padding:10px 8px}
+.res-grid b{display:block; font-size:1.1rem; letter-spacing:.3px}
+.res-grid span{font-size:.66rem; color:var(--muted)}
+.res-actions{display:grid; gap:9px; margin-top:18px}
+.res-actions .row{display:grid; grid-template-columns:1fr 1fr; gap:9px}
+#confetti{position:fixed; inset:0; pointer-events:none; z-index:60}
+.hint{margin:14px auto 0; font-size:.7rem; color:var(--muted); max-width:34ch}
+.toast{
+  position:fixed; inset-inline:0; bottom:22px; margin:auto; width:max-content; max-width:90vw; z-index:70;
+  background:var(--ink); color:var(--bg); padding:10px 18px; border-radius:999px; font-size:.8rem;
+  box-shadow:var(--shadow-lift); opacity:0; transform:translateY(12px); transition:opacity var(--t-mid), transform var(--t-mid);
+}
+.toast.show{opacity:1; transform:none}
+.sr{position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; border:0}
+
+@media (max-width:400px){
+  .stats{grid-template-columns:repeat(3,1fr); gap:7px}
+  .stat{padding:9px 8px}
+  .stat b{font-size:1.05rem}
+  .level{padding:13px 13px; gap:10px}
+  .lv-badge{width:42px; height:42px; border-radius:13px; font-size:1.05rem}
+  .opt{padding:11px 12px; gap:10px}
+  .opt .v{font-size:.95rem}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.001ms !important; animation-iteration-count:1 !important; transition-duration:.001ms !important; scroll-behavior:auto !important}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="brand">
+      <div class="mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5A1.5 1.5 0 0 1 5.5 4H10l2 2h6.5A1.5 1.5 0 0 1 20 7.5v11A1.5 1.5 0 0 1 18.5 20h-13A1.5 1.5 0 0 1 4 18.5z"/><path d="M8.5 12.5h7M8.5 16h4"/></svg>
+      </div>
+      <div class="brand-txt">
+        <b>لعبة القواعد</b>
+        <span>إنجليزي · الترم الأول</span>
+      </div>
+    </div>
+    <div class="spacer"></div>
+    <button class="icon-btn" id="soundBtn" type="button" aria-label="الصوت" title="الصوت">
+      <svg viewBox="0 0 24 24"><path d="M11 5 6.5 9H4v6h2.5L11 19z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18 6a8.5 8.5 0 0 1 0 12"/></svg>
+    </button>
+    <button class="icon-btn" id="themeBtn" type="button" aria-label="الوضع الليلي" title="الوضع الليلي">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.2"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6l1.4 1.4M17 17l1.4 1.4M18.4 5.6 17 7M7 17l-1.4 1.4"/></svg>
+    </button>
+  </header>
+
+  <!-- ============ HOME ============ -->
+  <section class="screen on" id="s-home" aria-label="المستويات">
+    <div class="hero">
+      <span class="kicker">تانية بكالوريا · الترم الأول</span>
+      <h1>خمس وحدات، <em>خمس مستويات</em></h1>
+      <p class="lede">كل مستوى على قواعد وحدته بالظبط: أسئلة اختيار من متعدد، وقت لكل سؤال، ونقاط ونجوم في الآخر.</p>
+    </div>
+    <div class="stats">
+      <div class="stat"><b class="num" id="stLevels">٠ / ٥</b><span>مستويات مفتوحة</span></div>
+      <div class="stat"><b class="num" id="stStars">٠ / ١٥</b><span>نجوم</span></div>
+      <div class="stat"><b class="num" id="stScore">٠</b><span>أعلى نتيجة</span></div>
+    </div>
+    <div class="sec-title"><h2>المستويات</h2><i></i><small id="homeHint">ابدأ من المستوى الأول</small></div>
+    <div class="levels" id="levels"></div>
+    <div class="foot">
+      <span>القواعد من ملفات المنهج</span>
+      <button class="link-btn" id="resetBtn" type="button">تصفير التقدم</button>
+    </div>
+  </section>
+
+  <!-- ============ PLAY ============ -->
+  <section class="screen" id="s-play" aria-label="اللعب">
+    <div class="hud">
+      <div class="hearts" id="hearts" aria-label="المحاولات"></div>
+      <div class="hud-score"><b class="num" id="score">٠</b><span>نقطة</span></div>
+    </div>
+    <div class="timer" id="timerWrap"><i id="timerBar"></i></div>
+    <div class="qmeta">
+      <span id="qCount">سؤال ١ من ١٨</span>
+      <span id="qTimer" class="num">٢٥ث</span>
+    </div>
+    <div class="qbar"><i id="qBar"></i></div>
+    <div class="qcard" id="qcard">
+      <span class="qtag" id="qtag">قاعدة الوحدة</span>
+      <p class="qtext" id="qtext" dir="auto"></p>
+      <div class="options" id="options"></div>
+      <div id="fbSlot"></div>
+      <div class="next-row" id="nextRow" hidden>
+        <button class="btn primary" id="nextBtn" type="button">
+          <span id="nextLabel">السؤال اللي بعده</span>
+          <svg viewBox="0 0 24 24"><path d="M14 6l-6 6 6 6"/></svg>
+        </button>
+      </div>
+    </div>
+    <div class="foot"><button class="link-btn" id="quitBtn" type="button">خروج للخريطة</button><span id="streakNote"></span></div>
+  </section>
+
+  <!-- ============ RESULT ============ -->
+  <section class="screen" id="s-result" aria-label="النتيجة">
+    <div class="result">
+      <div class="res-card">
+        <div class="res-inner">
+          <div class="res-stars" id="resStars"></div>
+          <h2 class="res-title" id="resTitle">المستوى خلص</h2>
+          <p class="res-sub" id="resSub"></p>
+          <div class="res-grid">
+            <div><b class="num" id="resScore">٠</b><span>نقطة</span></div>
+            <div><b class="num" id="resCorrect">٠ / ٠</b><span>إجابات صح</span></div>
+            <div><b class="num" id="resAcc">٠٪</b><span>الدقة</span></div>
+          </div>
+          <div class="res-actions">
+            <button class="btn primary" id="resNext" type="button">المستوى اللي بعده</button>
+            <div class="row">
+              <button class="btn ghost" id="resRetry" type="button">إعادة المستوى</button>
+              <button class="btn ghost" id="resHome" type="button">الخريطة</button>
+            </div>
+          </div>
+          <p class="hint" id="resHint"></p>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+<canvas id="confetti" aria-hidden="true"></canvas>
+<div class="toast" id="toast" role="status"></div>
+<div class="sr" id="live" aria-live="polite"></div>
+<script>
+const L1 = {
+  id: 1, unit: "الوحدة ١ — الصحة والعافية", en: "Living Well",
+  topics: ["Relative clauses", "Participial phrases", "Conditionals"],
+  qs: [
+    {q:"The study, ___ was published in 2023, links heavy image-based use to low self-esteem.", o:["who","which","whose","what"], a:1,
+     r:"اللي قبل الفراغ شيء (the study) مش شخص، فنستخدم which/that. who للناس، وwhose للملكية."},
+    {q:"Adolescents ___ sleep under seven hours report more anxiety.", o:["who","which","whose","where"], a:0,
+     r:"الفراغ فاعل للفعل sleep وبيرجع على ناس (adolescents)، فنستخدم who."},
+    {q:"The platform is a highly curated stage ___ every photo is chosen carefully.", o:["which","where","whose","who"], a:1,
+     r:"where بتيجي بعد اسم مكان (stage) لما نتكلم عن المكان نفسه."},
+    {q:"A teenager ___ confidence drops after hours of scrolling may avoid social situations.", o:["who","which","whose","who's"], a:2,
+     r:"whose للملكية: ثقته هو اللي بتنزل، مش هو نفسه."},
+    {q:"___ regularly, people reduce the risk of disease.", o:["Exercise","Exercising","Exercised","To exercise"], a:1,
+     r:"participial phrase: الفاعل (people) هو اللي بيعمل الفعل، فنستخدم v+ing في أول الجملة."},
+    {q:"___ by the 2023 study, the figures show a clear link between screen time and anxiety.", o:["Supporting","Supported","Support","To support"], a:1,
+     r:"البيانات هي اللي اتدعمت (مبني للمجهول)، فنستخدم v+ed مش v+ing."},
+    {q:"The report ___ last week warns about structural barriers.", o:["publishing","published","publish","to publish"], a:1,
+     r:"اختصار لـ which was published: التقرير اتنشر، فبنستخدم published."},
+    {q:"She was tired. She finished her project. → ___ tired, she finished her project.", o:["Being","Be","Been","To be"], a:0,
+     r:"بنحوّل الجملة الأولى لـ participial phrase بـ Being + الصفة."},
+    {q:"If schools ___ counselling, stress levels may fall.", o:["offer","offered","had offered","would offer"], a:0,
+     r:"First conditional: if + مضارع بسيط، والنتيجة may/will + مصدر."},
+    {q:"If more schools offered counselling, students ___ better supported.", o:["will feel","would feel","would have felt","feel"], a:1,
+     r:"Second conditional (افتراض غير واقعي في الحاضر): if + past simple، والنتيجة would + مصدر."},
+    {q:"If the study ___ more schools, the findings would have been stronger.", o:["included","had included","has included","would include"], a:1,
+     r:"Third conditional (ماضي مستحيل): if + had + p.p، والنتيجة would have + p.p."},
+    {q:"Unless emissions ___ , temperatures will keep rising.", o:["fall","will fall","fell","had fallen"], a:0,
+     r:"Unless = if not، وبعدها بنستخدم المضارع البسيط زي أي شرط أول."},
+    {q:"The survey, ___ results surprised teachers, covered 2,000 students.", o:["who","which","whose","where"], a:2,
+     r:"whose للملكية: نتائج الاستطلاع."},
+    {q:"Social media is a tool ___ can either connect or isolate teenagers.", o:["who","which","whose","where"], a:1,
+     r:"الفراغ فاعل لـ can وبيرجع على شيء (a tool)، فنستخدم which/that."},
+    {q:"The advice ___ by the doctor was easy to follow.", o:["giving","given","give","to give"], a:1,
+     r:"اختصار لـ which was given: النصيحة اتقدمت من الدكتور، فمبني للمجهول."},
+    {q:"The city ___ she grew up has built new sports facilities.", o:["which","that","where","whose"], a:2,
+     r:"where بعد اسم مكان (the city) والجملة بعدها كاملة: she grew up there."},
+    {q:"People ___ exercise regularly sleep better.", o:["who","which","whose","where"], a:0,
+     r:"who للناس لما تكون فاعل الفعل اللي بعدها."},
+    {q:"If she ___ so much time scrolling, she would have slept better.", o:["didn't spend","hadn't spent","hasn't spent","wouldn't spend"], a:1,
+     r:"Third conditional منفي: if + hadn't + p.p."},
+    {q:"___ in 2024, the report calls for urgent action.", o:["Publishing","Published","Publish","To publish"], a:1,
+     r:"التقرير اتنشر، فمبني للمجهول: Published + by/with."},
+    {q:"This is the teacher ___ advice changed my study habits.", o:["who","which","whose","where"], a:2,
+     r:"whose للملكية: نصيحة المدرس هي اللي غيّرت."}
+  ]
+};
+const L2 = {
+  id: 2, unit: "الوحدة ٢ — وقت الفراغ", en: "Leisure Time",
+  topics: ["Gerund", "Infinitive", "Verbs with a change of meaning"],
+  qs: [
+    {q:"She enjoys ___ her own designs.", o:["to paint","painting","paint","painted"], a:1,
+     r:"بعد enjoy بيجي gerund (v+ing) دايمًا."},
+    {q:"He decided ___ gaming for a month.", o:["stopping","to stop","stop","stopped"], a:1,
+     r:"بعد decide بيجي to + مصدر."},
+    {q:"They avoided ___ about the problem.", o:["to talk","talking","talk","talked"], a:1,
+     r:"بعد avoid بيجي gerund: avoided talking."},
+    {q:"I suggest ___ a short break every hour.", o:["to take","taking","take","took"], a:1,
+     r:"بعد suggest بيجي gerund: suggest taking."},
+    {q:"She managed ___ the project on time.", o:["finishing","to finish","finish","finished"], a:1,
+     r:"بعد manage بيجي to + مصدر."},
+    {q:"He stopped ___ two years ago. (he does not smoke now)", o:["to smoke","smoking","smoke","smoked"], a:1,
+     r:"stop + gerund = ساب العادة خالص (بطل)."},
+    {q:"He stopped ___ a cigarette, then continued walking. (he paused in order to smoke)", o:["to smoke","smoking","smoke","smoked"], a:0,
+     r:"stop + to + مصدر = وقف عشان يعمل حاجة."},
+    {q:"Remember ___ the lights before you leave.", o:["turning off","to turn off","turn off","turned off"], a:1,
+     r:"remember + to + مصدر = مهمة لسه جاية في المستقبل."},
+    {q:"I remember ___ the door, so it must be locked.", o:["to lock","locking","lock","locked"], a:1,
+     r:"remember + gerund = فاكر حاجة حصلت في الماضي."},
+    {q:"I regret ___ so much time on my phone.", o:["to spend","spending","spend","spent"], a:1,
+     r:"regret + gerund = ندم على حاجة حصلت بالفعل."},
+    {q:"We regret ___ you that the event is cancelled.", o:["to inform","informing","inform","informed"], a:0,
+     r:"regret + to + مصدر = صيغة رسمية للإعلان عن خبر وحش."},
+    {q:"She is interested in ___ Arabic calligraphy.", o:["to learn","learning","learn","learned"], a:1,
+     r:"بعد حرف الجر (in) بيجي gerund: interested in learning."},
+    {q:"Would you mind ___ the window?", o:["to open","opening","open","opened"], a:1,
+     r:"mind + gerund: Would you mind opening…"},
+    {q:"He keeps ___ his phone during lessons.", o:["to check","checking","check","checked"], a:1,
+     r:"keep + gerund = بيفضل يعمل الحاجة."},
+    {q:"They plan ___ a sports club at school.", o:["starting","to start","start","started"], a:1,
+     r:"بعد plan بيجي to + مصدر."},
+    {q:"I can't imagine ___ without music.", o:["to live","living","live","lived"], a:1,
+     r:"imagine + gerund."},
+    {q:"She agreed ___ us with the survey.", o:["helping","to help","help","helped"], a:1,
+     r:"بعد agree بيجي to + مصدر."},
+    {q:"Avoid ___ sugary drinks before bed.", o:["to drink","drinking","drink","drank"], a:1,
+     r:"avoid + gerund زي enjoy وfinish."},
+    {q:"He finished ___ his homework at nine.", o:["to do","doing","do","did"], a:1,
+     r:"finish + gerund."},
+    {q:"They chose ___ the project about leisure time.", o:["writing","to write","write","wrote"], a:1,
+     r:"بعد choose بيجي to + مصدر."}
+  ]
+};
+
+const L3 = {
+  id: 3, unit: "الوحدة ٣ — أصداء الماضي", en: "Echoes of the Past",
+  topics: ["Prepositions of time", "Prepositions of place", "Concession clauses"],
+  qs: [
+    {q:"The GEM opened ___ 4 November 2025.", o:["in","on","at","during"], a:1,
+     r:"مع التاريخ الكامل (يوم + شهر + سنة) بنستخدم on."},
+    {q:"The museum opened ___ the early morning.", o:["in","on","at","by"], a:0,
+     r:"in مع أجزاء اليوم الطويلة: in the morning / in the early morning."},
+    {q:"The tour starts ___ nine o'clock.", o:["in","on","at","during"], a:2,
+     r:"at مع الساعة بالظبط: at nine o'clock."},
+    {q:"___ the summer, the site is very crowded.", o:["During","Since","Until","By"], a:0,
+     r:"during = خلال فترة زمنية كاملة."},
+    {q:"Please finish the report ___ Friday. (deadline)", o:["until","by","during","since"], a:1,
+     r:"by = قبل أو عند الموعد النهائي. until = لحد ما وقت معين يستمر."},
+    {q:"We waited ___ the rain stopped.", o:["by","until","during","since"], a:1,
+     r:"until = لحد ما الحدث يحصل."},
+    {q:"He has lived in Aswan ___ 2019.", o:["for","since","during","by"], a:1,
+     r:"since + نقطة بداية في الزمن، مع المضارع التام."},
+    {q:"They have worked on the site ___ three years.", o:["for","since","during","from"], a:0,
+     r:"for + مدة زمنية (three years)."},
+    {q:"The columns stand ___ the Hypostyle Hall.", o:["inside","between","on","at"], a:0,
+     r:"inside = جوه المكان."},
+    {q:"The obelisk stands ___ the main gate. (it faces it)", o:["between","opposite","inside","on"], a:1,
+     r:"opposite = قدام/في المقابل."},
+    {q:"The ticket office is ___ the museum and the café.", o:["between","opposite","inside","at"], a:0,
+     r:"between + and = بين حاجتين."},
+    {q:"___ the museum is huge, visitors find their way easily.", o:["Despite","Although","In spite of","Because of"], a:1,
+     r:"Although + جملة كاملة (فاعل + فعل). Despite/In spite of + اسم أو gerund."},
+    {q:"___ it was late, they kept walking.", o:["Despite","In spite of","Even though","Because"], a:2,
+     r:"Even though + جملة كاملة، زي although."},
+    {q:"___ the heat, they kept walking.", o:["Although","Even though","Despite","Because"], a:2,
+     r:"Despite + اسم (the heat) من غير جملة."},
+    {q:"___ being late, they kept walking.", o:["Although","Despite","Even though","Though"], a:1,
+     r:"Despite + gerund (being) صح، لكن Although مش بتاخد gerund."},
+    {q:"___ its modern design, the GEM honours ancient history.", o:["Although","Despite","Even though","While"], a:1,
+     r:"Despite + اسم/صفة + اسم: Despite its modern design."},
+    {q:"In spite of ___ tired, she finished the project.", o:["be","being","was","been"], a:1,
+     r:"In spite of + gerund، فبنستخدم being."},
+    {q:"The temple was built ___ the reign of Ramses II.", o:["during","since","by","until"], a:0,
+     r:"during + فترة/عهد: during the reign."},
+    {q:"They arrived ___ the site before sunrise.", o:["in","on","at","to"], a:2,
+     r:"arrive at + مكان محدد (الموقع)، arrive in + مدينة/بلد."},
+    {q:"___ the crowds, the visit was enjoyable.", o:["Although","Despite","Even though","Because"], a:1,
+     r:"Despite + اسم (the crowds) من غير جملة كاملة."}
+  ]
+};
+const L4 = {
+  id: 4, unit: "الوحدة ٤ — قوة الاختيار", en: "The Power of Choice",
+  topics: ["Present perfect", "Fronting", "Concession & result"],
+  qs: [
+    {q:"Food waste ___ a serious problem in Egypt.", o:["became","has become","becomes","had become"], a:1,
+     r:"المضارع التام للنتيجة المستمرة لحد دلوقتي: has/have + p.p."},
+    {q:"Supermarkets ___ their habits yet.", o:["didn't change","haven't changed","don't change","aren't changing"], a:1,
+     r:"yet بتيجي مع المضارع التام المنفي: haven't changed … yet."},
+    {q:"Prices have risen ___ three months.", o:["since","for","from","during"], a:1,
+     r:"for + مدة (three months) مع المضارع التام."},
+    {q:"Prices have risen ___ 2020.", o:["for","since","during","by"], a:1,
+     r:"since + نقطة بداية (2020)."},
+    {q:"They haven't finished the report ___.", o:["already","yet","just","ever"], a:1,
+     r:"yet في آخر الجملة المنفية أو السؤال."},
+    {q:"Have you ___ visited the GEM?", o:["never","ever","yet","already"], a:1,
+     r:"ever في السؤال = في أي وقت في حياتك."},
+    {q:"I have ___ seen that film. (not once in my life)", o:["ever","never","yet","just"], a:1,
+     r:"never = ولا مرة، وبتيجي بعد have/has."},
+    {q:"So far, the museum ___ millions of visitors.", o:["attracted","has attracted","attracts","had attracted"], a:1,
+     r:"so far = لحد الآن، فبتاخد المضارع التام."},
+    {q:"The museum ___ in 2025.", o:["has opened","opened","opens","had opened"], a:1,
+     r:"زمن ماضي محدد (in 2025) بياخد past simple مش present perfect."},
+    {q:"The museum ___ millions of visitors since it opened.", o:["attracted","has attracted","attracts","had attracted"], a:1,
+     r:"since + past simple في الجزء التاني، والجزء الأول present perfect."},
+    {q:"She ___ to Alexandria last summer.", o:["has gone","went","has been","goes"], a:1,
+     r:"last summer زمن ماضي منتهي، فبنستخدم past simple."},
+    {q:"___ have governments acted so quickly.", o:["Rarely","Usually","Often","Sometimes"], a:0,
+     r:"بعد الظروف المنفية أو شبه المنفية زي Rarely بنعمل قلب: Rarely have + فاعل + p.p."},
+    {q:"Not only ___ the museum open late, but it also broke records.", o:["did","does","has","was"], a:0,
+     r:"Not only + مساعد + فاعل + مصدر: Not only did the museum open…"},
+    {q:"In Egypt, food waste is a serious problem. ___ poor storage, bread goes bad quickly.", o:["Because","As a result of","Although","Even though"], a:1,
+     r:"As a result of + اسم = نتيجة لـ."},
+    {q:"Bread goes bad quickly ___ poor storage.", o:["because","because of","although","despite of"], a:1,
+     r:"because of + اسم، وbecause + جملة كاملة."},
+    {q:"They have known each other ___ childhood.", o:["for","since","during","by"], a:1,
+     r:"since + نقطة بداية (childhood)."},
+    {q:"He hasn't called me ___ last week.", o:["for","since","during","from"], a:1,
+     r:"since + نقطة زمنية (last week)."},
+    {q:"We have ___ finished, so we can go out now.", o:["yet","already","ever","never"], a:1,
+     r:"already في الإيجابي = حصل بالفعل."},
+    {q:"It is the first time I ___ such a big crowd.", o:["saw","have seen","had seen","see"], a:1,
+     r:"It is the first time + present perfect."},
+    {q:"Never ___ the museum received so many visitors in one month.", o:["has","did","had","was"], a:0,
+     r:"Never في أول الجملة بتعمل قلب: Never has the museum received…"}
+  ]
+};
+
+const L5 = {
+  id: 5, unit: "الوحدة ٥ — الاحتباس الحراري", en: "The Greenhouse Effect",
+  topics: ["Modals of obligation", "Modals of possibility", "Adverbials of degree"],
+  qs: [
+    {q:"Households ___ switch to renewable energy to cut emissions.", o:["should","should to","must to","could to"], a:0,
+     r:"بعد should بيجي المصدر من غير to: should switch. (نفس الكلام مع must وcould)."},
+    {q:"You ___ smoke here; it's forbidden.", o:["mustn't","don't have to","shouldn't","couldn't"], a:0,
+     r:"mustn't = ممنوع. don't have to = مش لازم (مسموح بس مش إلزامي)."},
+    {q:"You ___ pay; entry is free.", o:["mustn't","don't have to","shouldn't","must"], a:1,
+     r:"don't have to = مش لازم تدفع. mustn't معناها ممنوع، وده مش المقصود."},
+    {q:"Solar energy ___ power entire cities by 2050.", o:["must","could","should","has to"], a:1,
+     r:"could = احتمال/إمكانية في المستقبل."},
+    {q:"Battery storage ___ solve the problem, but it needs investment.", o:["must","may","should","has to"], a:1,
+     r:"may = يمكن/من المحتمل، ودي صيغة حذرة مناسبة للنص."},
+    {q:"Visitors ___ take photos inside the hall; photography is allowed.", o:["can","must","have to","ought to"], a:0,
+     r:"can = مسموح/قادر. must وhave to إلزام مش إذن."},
+    {q:"Renewable energy is ___ cheaper than it was ten years ago. (we are certain)", o:["arguably","possibly","undoubtedly","slightly"], a:2,
+     r:"undoubtedly = بدون شك، ودي أعلى درجة تأكيد في ظروف الدرجة."},
+    {q:"Emissions have risen ___ , from 10 to 25 gigatonnes.", o:["slightly","significantly","arguably","possibly"], a:1,
+     r:"significantly = بدرجة كبيرة، وده اللي يناسب الزيادة من 10 لـ25."},
+    {q:"The cost fell ___ , by only 2 per cent.", o:["significantly","slightly","considerably","undoubtedly"], a:1,
+     r:"slightly = بدرجة صغيرة، زي 2% بس."},
+    {q:"The new park will ___ open next month, if the permits arrive in time.", o:["undoubtedly","certainly","probably","significantly"], a:2,
+     r:"probably = على الأرجح، لأن فيه شرط لسه مش مضمون (if the permits arrive)."},
+    {q:"We ___ to reduce plastic use in schools.", o:["ought","must","should","have"], a:0,
+     r:"ought to = should، وبنستخدم ought + to دايمًا."},
+    {q:"She ___ wear glasses for reading; the doctor says so.", o:["has to","must to","should to","can to"], a:0,
+     r:"has to + مصدر. must وshould مبياخدوش to."},
+    {q:"Governments ___ act quickly enough on climate.", o:["rarely","always","usually","often"], a:0,
+     r:"rarely = نادرًا، ودي الظرف اللي يناسب المعنى (مش بيتحركوا بسرعة كفاية)."},
+    {q:"Tourists ___ swim in the canal; it is dangerous.", o:["mustn't","don't have to","needn't","may"], a:0,
+     r:"mustn't = ممنوع، والسبب إنه خطر."},
+    {q:"You ___ take an umbrella; it might rain later.", o:["must","should","have to","mustn't"], a:1,
+     r:"should = نصيحة. must/have to إلزام أقوى من الموقف."},
+    {q:"The results are ___ better than last year's. (a big difference)", o:["slightly","considerably","arguably","possibly"], a:1,
+     r:"considerably = بدرجة كبيرة، زي significantly."},
+    {q:"The project will ___ cost more than planned; the figures are not final.", o:["undoubtedly","certainly","possibly","clearly"], a:2,
+     r:"possibly = من المحتمل، لأن الأرقام لسه مش نهائية."},
+    {q:"___ , the museum is the finest in the region. (an opinion some people may dispute)", o:["Undoubtedly","Arguably","Certainly","Clearly"], a:1,
+     r:"Arguably = يمكن القول إن، وبتناسب الرأي اللي ممكن يختلف عليه ناس."},
+    {q:"The task ___ be finished today; there is no deadline.", o:["mustn't","doesn't have to","shouldn't","can't"], a:1,
+     r:"doesn't have to = مش لازم. mustn't = ممنوع، وده مش المقصود."},
+    {q:"The plan ___ work, but the research is mixed.", o:["must","may","should","will"], a:1,
+     r:"may = ممكن، وده اللي يناسب الحذر لما البحث مختلط."}
+  ]
+};
+
+const LEVELS=[L1,L2,L3,L4,L5];
+const KEY='qawaid_t1_v1';
+const TIMER=25, LIVES=3;
+const AR=['٠','١','٢','٣','٤','٥','٦','٧','٨','٩'];
+const toAr=n=>String(n).replace(/\d/g,d=>AR[+d]);
+const $=s=>document.querySelector(s);
+const $$=s=>[...document.querySelectorAll(s)];
+const reduce=window.matchMedia('(prefers-reduced-motion: reduce)');
+
+/* ---------- store ---------- */
+let store={stars:{},best:{},unlocked:1,theme:'auto',sound:true};
+try{const raw=localStorage.getItem(KEY); if(raw){const p=JSON.parse(raw); store=Object.assign(store,p);} }catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(store));}catch(e){}};
+
+/* ---------- sound ---------- */
+let actx=null;
+function beep(freq,dur,type,gain){
+  if(!store.sound) return;
+  try{
+    actx=actx||new (window.AudioContext||window.webkitAudioContext)();
+    if(actx.state==='suspended') actx.resume();
+    const o=actx.createOscillator(), g=actx.createGain(), t=actx.currentTime;
+    o.type=type||'sine'; o.frequency.setValueAtTime(freq,t);
+    g.gain.setValueAtTime(gain||.05,t);
+    g.gain.exponentialRampToValueAtTime(.0001,t+dur);
+    o.connect(g).connect(actx.destination); o.start(t); o.stop(t+dur+.02);
+  }catch(e){}
+}
+const sGood=()=>{beep(659,.11,'sine',.05); setTimeout(()=>beep(988,.16,'sine',.045),95);};
+const sBad=()=>{beep(196,.22,'sawtooth',.035); setTimeout(()=>beep(146,.26,'sawtooth',.03),120);};
+const sTap=()=>beep(520,.05,'sine',.028);
+const sWin=()=>{[523,659,784,1046].forEach((f,i)=>setTimeout(()=>beep(f,.22,'triangle',.05),i*115));};
+
+/* ---------- theme ---------- */
+function applyTheme(){
+  document.documentElement.dataset.theme=store.theme;
+  const b=$('#themeBtn');
+  b.classList.toggle('off',store.theme==='light');
+  b.setAttribute('aria-label', store.theme==='dark'?'الوضع النهاري':store.theme==='light'?'الوضع التلقائي':'الوضع الليلي');
+}
+function applySound(){
+  const b=$('#soundBtn'); b.classList.toggle('off',!store.sound);
+  b.setAttribute('aria-label', store.sound?'كتم الصوت':'تشغيل الصوت');
+}
+
+/* ---------- helpers ---------- */
+function show(id){
+  $$('.screen').forEach(s=>s.classList.remove('on'));
+  const el=$('#'+id); el.classList.add('on');
+  window.scrollTo({top:0,behavior:reduce.matches?'auto':'smooth'});
+}
+let toastT=null;
+function toast(msg){
+  const t=$('#toast'); t.textContent=msg; t.classList.add('show');
+  clearTimeout(toastT); toastT=setTimeout(()=>t.classList.remove('show'),2200);
+}
+function live(msg){ $('#live').textContent=msg; }
+const starSVG=(on)=>`<svg viewBox="0 0 24 24" class="${on?'on':'off'}"><path d="M12 3.6l2.6 5.3 5.8.85-4.2 4.1 1 5.75L12 16.9l-5.2 2.7 1-5.75-4.2-4.1 5.8-.85z"/></svg>`;
+const heartSVG=(lost)=>`<svg viewBox="0 0 24 24" class="${lost?'lost':''}"><path d="M12 20s-7-4.35-7-9.2A4.2 4.2 0 0 1 12 8a4.2 4.2 0 0 1 7 2.8C19 15.65 12 20 12 20z"/></svg>`;
+
+/* ---------- home ---------- */
+function renderHome(){
+  const lv=$('#levels'); lv.innerHTML='';
+  let totalStars=0, unlocked=Math.min(store.unlocked,5);
+  LEVELS.forEach((L,i)=>{
+    const n=L.id, st=store.stars[n]||0; totalStars+=st;
+    const locked=n>unlocked;
+    const best=store.best[n]||0;
+    const el=document.createElement('button');
+    el.type='button';
+    el.className='level'+(locked?' locked':'');
+    el.style.animationDelay=(i*55)+'ms';
+    el.setAttribute('aria-label', locked? `المستوى ${n} مقفول` : `ابدأ المستوى ${n}: ${L.unit}`);
+    el.innerHTML=`
+      <span class="lv-badge num">${locked?'<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><rect x="5" y="10.5" width="14" height="9.5" rx="2.2"/><path d="M8.2 10.5V8a3.8 3.8 0 0 1 7.6 0v2.5"/></svg>':toAr(n)}</span>
+      <span class="lv-main">
+        <span class="lv-head"><b>${L.unit}</b>${locked?'':`<span class="stars">${[0,1,2].map(k=>starSVG(k<st)).join('')}</span>`}</span>
+        <span class="unit"><span class="en">${L.en}</span> · ${toAr(L.qs.length)} سؤال</span>
+        <span class="chips">${L.topics.map(t=>`<span class="chip en">${t}</span>`).join('')}</span>
+        <span class="lv-foot">${locked
+          ? `<span class="lock-note">مقفول — خلّص المستوى ${toAr(n-1)} الأول</span>`
+          : `<span class="go">${best?'كمّل':'ابدأ'}<svg viewBox="0 0 24 24"><path d="M10 6l6 6-6 6"/></svg></span>
+             ${best?`<span class="best">أعلى نتيجة <span class="num">${toAr(best)}</span></span>`:''}`}</span>
+      </span>`;
+    if(!locked) el.addEventListener('click',()=>{sTap(); startLevel(n);});
+    else el.addEventListener('click',()=>{sTap(); toast('المستوى ده مقفول — خلّص المستوى '+toAr(n-1)+' الأول');});
+    lv.appendChild(el);
+  });
+  $('#stLevels').textContent=`${toAr(unlocked)} من ${toAr(5)}`;
+  $('#stStars').textContent=`${toAr(totalStars)} من ${toAr(15)}`;
+  const bestAll=Math.max(0,...Object.values(store.best));
+  $('#stScore').textContent=bestAll?toAr(bestAll):'—';
+  $('#homeHint').textContent=totalStars>=15?'خلصت كل حاجة — جرب تكسر نتيجتك':(store.unlocked>1?'كمّل من حيث ما وقفت':'ابدأ من المستوى الأول');
+  applyTheme(); applySound();
+}
+
+/* ---------- play ---------- */
+let S=null;
+function startLevel(n){
+  const L=LEVELS[n-1];
+  S={L, i:0, correct:0, score:0, lives:LIVES, streak:0, answered:false, t:0, timerId:null};
+  show('s-play');
+  renderHearts();
+  $('#score').textContent=toAr(0);
+  $('#streakNote').textContent='';
+  renderQuestion();
+}
+function renderHearts(){
+  $('#hearts').innerHTML=Array.from({length:LIVES},(_,k)=>heartSVG(k>=S.lives)).join('');
+}
+function renderQuestion(){
+  const q=S.L.qs[S.i];
+  S.answered=false;
+  const card=$('#qcard');
+  card.classList.remove('pop'); void card.offsetWidth; card.classList.add('pop');
+  $('#qtag').textContent=`المستوى ${toAr(S.L.id)} · ${S.L.en}`;
+  $('#qtext').innerHTML=q.q.replace(/___/g,'<span class="gap">______</span>');
+  $('#qCount').textContent=`سؤال ${toAr(S.i+1)} من ${toAr(S.L.qs.length)}`;
+  $('#qBar').style.width=(S.i/S.L.qs.length*100)+'%';
+  $('#fbSlot').innerHTML='';
+  $('#nextRow').hidden=true;
+  const wrap=$('#options'); wrap.innerHTML='';
+  const keys=['أ','ب','ج','د'];
+  q.o.forEach((txt,idx)=>{
+    const b=document.createElement('button');
+    b.type='button'; b.className='opt'; b.dataset.idx=idx;
+    b.innerHTML=`<span class="k">${keys[idx]}</span><span class="v">${txt}</span>`;
+    b.addEventListener('click',()=>choose(idx));
+    wrap.appendChild(b);
+  });
+  startTimer();
+}
+function startTimer(){
+  clearInterval(S.timerId);
+  S.t=TIMER;
+  const bar=$('#timerBar'), tw=$('#timerWrap');
+  tw.classList.remove('warn','danger');
+  bar.style.transform='scaleX(1)';
+  $('#qTimer').textContent=toAr(TIMER)+'ث';
+  S.timerId=setInterval(()=>{
+    S.t-=0.1;
+    if(S.t<=0){ clearInterval(S.timerId); timeUp(); return; }
+    const f=Math.max(0,S.t/TIMER);
+    bar.style.transform=`scaleX(${f})`;
+    $('#qTimer').textContent=toAr(Math.ceil(S.t))+'ث';
+    tw.classList.toggle('warn',S.t<=10&&S.t>5);
+    tw.classList.toggle('danger',S.t<=5);
+  },100);
+}
+function lockOptions(){
+  $$('#options .opt').forEach(b=>b.disabled=true);
+}
+function choose(idx){
+  if(S.answered) return;
+  S.answered=true;
+  clearInterval(S.timerId);
+  const q=S.L.qs[S.i], ok=idx===q.a;
+  lockOptions();
+  const opts=$$('#options .opt');
+  opts[q.a].classList.add('correct');
+  if(!ok) opts[idx].classList.add('wrong');
+  opts.forEach((b,k)=>{ if(k!==q.a&&k!==idx) b.classList.add('dim'); });
+  let pts=0;
+  if(ok){
+    S.correct++; S.streak++;
+    const timeBonus=Math.round(Math.max(0,S.t)/TIMER*60);
+    const streakBonus=Math.min(60,Math.max(0,S.streak-1)*20);
+    pts=100+timeBonus+streakBonus;
+    S.score+=pts;
+    countScore();
+    sGood();
+    $('#fbSlot').innerHTML=fbHTML(true,pts,q);
+    live('إجابة صحيحة');
+    $('#streakNote').textContent=S.streak>1?`${toAr(S.streak)} صح على التوالي`:'';
+  }else{
+    S.streak=0; S.lives--;
+    renderHearts();
+    sBad();
+    $('#fbSlot').innerHTML=fbHTML(false,0,q);
+    live('إجابة غير صحيحة');
+    $('#streakNote').textContent='';
+  }
+  finishStep();
+}
+function timeUp(){
+  if(S.answered) return;
+  S.answered=true;
+  const q=S.L.qs[S.i];
+  lockOptions();
+  $$('#options .opt')[q.a].classList.add('correct');
+  S.lives--; S.streak=0;
+  renderHearts(); sBad();
+  $('#fbSlot').innerHTML=fbHTML(false,0,q,'الوقت خلص');
+  live('الوقت خلص');
+  finishStep();
+}
+function fbHTML(ok,pts,q,head){
+  return `<div class="fb ${ok?'ok':'no'}">
+    <div class="fb-head">
+      <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">${ok?'<path d="M20 6.5 9.5 17 4 11.5"/>':'<path d="M18 6 6 18M6 6l12 12"/>'}</svg>
+      ${head||(ok?'صح!':'غلط')}
+      ${ok?`<span class="pts num">+${toAr(pts)}</span>`:`<span class="pts">الإجابة الصح: ${q.o[q.a]}</span>`}
+    </div>
+    <p class="fb-body">${q.r}</p>
+  </div>`;
+}
+function finishStep(){
+  $('#qBar').style.width=((S.i+1)/S.L.qs.length*100)+'%';
+  const out=S.lives<=0;
+  const last=S.i>=S.L.qs.length-1;
+  if(out||last){
+    $('#nextLabel').textContent=out?'شوف النتيجة':'شوف النتيجة';
+  }else{
+    $('#nextLabel').textContent='السؤال اللي بعده';
+  }
+  $('#nextRow').hidden=false;
+  $('#nextBtn').focus({preventScroll:true});
+}
+function next(){
+  if(!S||!S.answered) return;
+  sTap();
+  if(S.lives<=0||S.i>=S.L.qs.length-1){ endLevel(); return; }
+  S.i++; renderQuestion();
+}
+function countScore(){
+  const el=$('#score'); const target=S.score;
+  const from=parseInt(el.dataset.v||'0',10)||0;
+  if(reduce.matches){ el.textContent=toAr(target); el.dataset.v=target; return; }
+  const t0=performance.now(), dur=380;
+  function step(now){
+    const p=Math.min(1,(now-t0)/dur), e=1-Math.pow(1-p,3);
+    el.textContent=toAr(Math.round(from+(target-from)*e));
+    if(p<1) requestAnimationFrame(step); else {el.dataset.v=target;}
+  }
+  requestAnimationFrame(step);
+}
+
+/* ---------- result ---------- */
+let lastResult=null;
+function endLevel(){
+  clearInterval(S.timerId);
+  const total=S.L.qs.length;
+  const answered=S.i+(S.answered?1:0);
+  const acc=total? S.correct/total : 0;
+  const stars=acc>=0.9?3:acc>=0.7?2:acc>=0.5?1:0;
+  const n=S.L.id;
+  const prev=store.stars[n]||0;
+  if(stars>prev) store.stars[n]=stars;
+  if(S.score>(store.best[n]||0)) store.best[n]=S.score;
+  if(stars>=1&&store.unlocked<n+1) store.unlocked=Math.min(5,n+1);
+  save();
+  lastResult={n,stars,acc,score:S.score,correct:S.correct,total,answered,out:S.lives<=0};
+  renderResult(lastResult);
+  show('s-result');
+  if(stars>=2){ sWin(); confetti(stars===3?90:55); } else if(stars===1){ beep(523,.2,'triangle',.045); }
+}
+function renderResult(R){
+  const starEls=[0,1,2].map(k=>starSVG(k<R.stars)).join('');
+  $('#resStars').innerHTML=starEls;
+  $$('#resStars svg').forEach((el,i)=>el.style.animationDelay=(120+i*150)+'ms');
+  const title=R.stars===3?'ممتاز! المستوى كامل':R.stars===2?'شغل حلو':R.stars===1?'عدّيت بالعافية':(R.out?'المحاولات خلصت':'لسه محتاج مراجعة');
+  $('#resTitle').textContent=title;
+  $('#resSub').textContent=`${LEVELS[R.n-1].unit} · ${LEVELS[R.n-1].en}`;
+  $('#resScore').textContent=toAr(R.score);
+  $('#resCorrect').textContent=`${toAr(R.correct)} من ${toAr(R.total)}`;
+  $('#resAcc').textContent=toAr(Math.round(R.acc*100))+'٪';
+  const nextBtn=$('#resNext');
+  if(R.n<5&&store.unlocked>R.n){ nextBtn.hidden=false; nextBtn.textContent='المستوى اللي بعده'; }
+  else if(R.n===5&&R.stars>=1){ nextBtn.hidden=false; nextBtn.textContent='خلصت كل المستويات'; }
+  else { nextBtn.hidden=true; }
+  $('#resHint').textContent=R.stars<1?'محتاج ٥٠٪ على الأقل عشان تفتح المستوى اللي بعده.':'';
+}
+function restart(){
+  const R=lastResult; if(!R) return;
+  sTap(); startLevel(R.n);
+}
+
+/* ---------- confetti ---------- */
+let cAnim=null;
+function confetti(count){
+  if(reduce.matches) return;
+  const cv=$('#confetti'), ctx=cv.getContext('2d');
+  const dpr=Math.min(2,window.devicePixelRatio||1);
+  const w=cv.width=innerWidth*dpr, h=cv.height=innerHeight*dpr;
+  cv.style.width=innerWidth+'px'; cv.style.height=innerHeight+'px';
+  const colors=['#B4552D','#B58A24','#3C7A57','#E08A5F','#C9A227','#7A7160'];
+  const parts=Array.from({length:count},()=>({
+    x:w*(0.15+Math.random()*0.7), y:h*0.32+Math.random()*h*0.1,
+    vx:(Math.random()-0.5)*7*dpr, vy:(-6-Math.random()*7)*dpr,
+    r:(3+Math.random()*4)*dpr, rot:Math.random()*6.28, vr:(Math.random()-0.5)*0.25,
+    c:colors[(Math.random()*colors.length)|0], life:1
+  }));
+  cancelAnimationFrame(cAnim);
+  const t0=performance.now();
+  function frame(now){
+    const el=(now-t0)/1000;
+    ctx.clearRect(0,0,w,h);
+    parts.forEach(p=>{
+      p.vy+=0.22*dpr; p.x+=p.vx; p.y+=p.vy; p.rot+=p.vr;
+      p.vx*=0.995; p.life=Math.max(0,1-el/2.6);
+      ctx.save(); ctx.globalAlpha=p.life; ctx.translate(p.x,p.y); ctx.rotate(p.rot);
+      ctx.fillStyle=p.c; ctx.fillRect(-p.r/2,-p.r/2,p.r,p.r*1.6); ctx.restore();
+    });
+    if(el<2.6) cAnim=requestAnimationFrame(frame);
+    else ctx.clearRect(0,0,w,h);
+  }
+  cAnim=requestAnimationFrame(frame);
+}
+
+/* ---------- wiring ---------- */
+$('#themeBtn').addEventListener('click',()=>{
+  sTap();
+  store.theme = store.theme==='auto'?'dark':store.theme==='dark'?'light':'auto';
+  save(); applyTheme();
+  toast(store.theme==='dark'?'وضع ليلي':store.theme==='light'?'وضع نهاري':'تلقائي');
+});
+$('#soundBtn').addEventListener('click',()=>{store.sound=!store.sound; save(); applySound(); if(store.sound) sTap();});
+$('#nextBtn').addEventListener('click',next);
+$('#quitBtn').addEventListener('click',()=>{ if(S){clearInterval(S.timerId);} sTap(); renderHome(); show('s-home'); });
+$('#resRetry').addEventListener('click',restart);
+$('#resHome').addEventListener('click',()=>{sTap(); renderHome(); show('s-home');});
+$('#resNext').addEventListener('click',()=>{
+  sTap();
+  const n=lastResult?lastResult.n:1;
+  if(n<5&&store.unlocked>n){ startLevel(n+1); }
+  else { renderHome(); show('s-home'); toast('خلصت كل المستويات — تمام!'); }
+});
+$('#resetBtn').addEventListener('click',()=>{
+  if(confirm('هتصفّر النجوم وأعلى نتيجة وكل المستويات المقفولة. متأكد؟')){
+    store={stars:{},best:{},unlocked:1,theme:store.theme,sound:store.sound};
+    save(); renderHome(); toast('التقدم اتصفّر');
+  }
+});
+document.addEventListener('keydown',e=>{
+  if(!$('#s-play').classList.contains('on')) return;
+  const k=e.key;
+  const map={'1':0,'2':1,'3':2,'4':3,'١':0,'٢':1,'٣':2,'٤':3};
+  if(k in map && !S.answered){ e.preventDefault(); choose(map[k]); }
+  else if((k==='Enter'||k===' ')&&S.answered){ e.preventDefault(); next(); }
+});
+window.addEventListener('resize',()=>{ if(reduce.matches) return; });
+renderHome();
+show('s-home');
+
+
+</script>
+</body>
+</html>
